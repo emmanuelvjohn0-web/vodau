@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VODAU - Personal Money</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f0f2f5;padding-bottom:70px}
+/* FACEBOOK LITE TOP BAR */
+.top{background:#1877f2;color:white;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top b{font-size:22px;letter-spacing:1px}
+.top span{font-size:22px}
+/* PROFILE CARD LIKE FB */
+.profile{background:white;margin:8px;border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;box-shadow:0 1px 2px #ccc}
+.avatar{width:55px;height:55px;border-radius:50%;background:#1877f2;color:white;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold}
+.profile small{color:gray}
+/* BALANCE CARDS */
+.cards{display:flex;gap:8px;padding:0 8px}
+.card{flex:1;background:white;border-radius:10px;padding:12px;text-align:center;box-shadow:0 1px 2px #ccc}
+.card b{font-size:17px;display:block;margin-top:4px}
+.green{color:#00a400}.red{color:#e41e3f}.blue{color:#1877f2}.gold{color:#e6a200}
+/* FEED POST STYLE */
+.post{background:white;margin:8px;border-radius:10px;padding:12px;box-shadow:0 1px 2px #ccc}
+.post h3{font-size:15px}
+.post p{font-size:13px;color:#555;margin:4px 0}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;font-size:16px;font-weight:bold;color:white;cursor:pointer;margin-top:6px}
+.btn-green{background:#00a400}.btn-red{background:#e41e3f}.btn-blue{background:#1877f2}.btn-gold{background:#e6a200}
+input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+.item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee;font-size:14px}
+/* BOTTOM NAV LIKE FB LITE */
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #ddd}
+.nav div{text-align:center;font-size:11px;color:#65676b}
+.nav div.active{color:#1877f2;font-weight:bold}
+.nav span{font-size:22px;display:block}
+</style>
+</head>
+<body>
+
+<div class="top"><b>VODAU</b><span>🔔</span></div>
+
+<div class="profile">
+  <div class="avatar">V</div>
+  <div><b>VODAU Personal Account</b><br><small>Daily Income • Expenses • Net Worth</small><br><small id="todayDate"></small></div>
+</div>
+
+<div class="cards">
+  <div class="card">💰 Income<b class="green" id="totalIn">SSP 0</b></div>
+  <div class="card">💸 Expenses<b class="red" id="totalOut">SSP 0</b></div>
+</div>
+<div class="cards" style="margin-top:8px">
+  <div class="card">⚖️ Balance<b class="blue" id="bal">SSP 0</b></div>
+  <div class="card">🏦 Net Worth<b class="gold" id="worth">SSP 0</b></div>
+</div>
+
+<!-- ADD MONEY LIKE FB POST -->
+<div class="post">
+  <h3>✍️ What's happening with your money today?</h3>
+  <input id="desc" placeholder="e.g. Sold airtime, Bought food, School fees">
+  <input id="amt" type="number" placeholder="Amount in SSP">
+  <select id="type"><option value="income">💰 Income - Money In</option><option value="expense">💸 Expense - Money Out</option></select>
+  <select id="cat"><option>🍽️ Food</option><option>🚕 Transport</option><option>📱 Airtime / Charging</option><option>🏠 Rent / House</option><option>🎓 School</option><option>💼 Business</option><option>❤️ Family</option><option>✨ Other</option></select>
+  <button class="btn btn-blue" onclick="addTx()">+ Post to VODAU</button>
+  <button class="btn btn-green" onclick="askNotif()">🔔 Enable 8-Hour Notifications</button>
+  <button class="btn btn-gold" onclick="sendSummary()">📊 Send Today's Summary Now</button>
+</div>
+
+<!-- NET WORTH -->
+<div class="post">
+  <h3>🏦 My Net Worth Estimate</h3>
+  <p>Net Worth = What You Own - What You Owe</p>
+  <input id="assets" type="number" placeholder="What you own: Cash + Phone + Shop items (SSP)" oninput="calcWorth()">
+  <input id="debts" type="number" placeholder="What you owe: Debts / Loans (SSP)" oninput="calcWorth()">
+  <p><b>Formula:</b> <span id="worthText">SSP 0 - SSP 0 = SSP 0</span></p>
+</div>
+
+<!-- HISTORY FEED -->
+<div class="post">
+  <h3>📰 Your Money Feed - Today & Before</h3>
+  <div id="list"><p style="color:gray">No posts yet. Add your first income or expense.</p></div>
+  <button class="btn btn-red" onclick="clearAll()">🗑️ Clear All Data</button>
+</div>
+
+<div class="nav">
+  <div class="active"><span>🏠</span>Home</div>
+  <div><span>💰</span>Income</div>
+  <div><span>📊</span>Report</div>
+  <div><span>⚙️</span>Menu</div>
+</div>
+
+<script>
+let tx = JSON.parse(localStorage.getItem('vodau_tx')||'[]');
+let assetsVal = localStorage.getItem('vodau_assets')||'';
+let debtsVal = localStorage.getItem('vodau_debts')||'';
+document.getElementById('assets').value = assetsVal;
+document.getElementById('debts').value = debtsVal;
+document.getElementById('todayDate').innerText = new Date().toDateString();
+
+function save(){ localStorage.setItem('vodau_tx', JSON.stringify(tx)); render(); }
+function addTx(){
+  let d=document.getElementById('desc').value, a=parseFloat(document.getElementById('amt').value), t=document.getElementById('type').value, c=document.getElementById('cat').value;
+  if(!d||!a){ alert('Please write what and amount'); return; }
+  tx.unshift({d,a,t,c,date:new Date().toLocaleString()});
+  document.getElementById('desc').value=''; document.getElementById('amt').value='';
+  save(); alert('Posted to VODAU ✅');
+}
+function render(){
+  let inc=0, out=0, html='';
+  tx.forEach((x,i)=>{
+    if(x.t==='income') inc+=x.a; else out+=x.a;
+    html+=`<div class="item"><span>${x.t==='income'?'💰':'💸'} ${x.d}<br><small>${x.c} • ${x.date}</small></span><b style="color:${x.t==='income'?'green':'red'}">${x.t==='income'?'+':'-'} ${x.a.toLocaleString()}</b></div>`;
+  });
+  document.getElementById('totalIn').innerText='SSP '+inc.toLocaleString();
+  document.getElementById('totalOut').innerText='SSP '+out.toLocaleString();
+  document.getElementById('bal').innerText='SSP '+(inc-out).toLocaleString();
+  document.getElementById('list').innerHTML = html||'<p style="color:gray">No posts yet.</p>';
+  calcWorth();
+}
+function calcWorth(){
+  let a=parseFloat(document.getElementById('assets').value)||0;
+  let d=parseFloat(document.getElementById('debts').value)||0;
+  localStorage.setItem('vodau_assets',a); localStorage.setItem('vodau_debts',d);
+  let w=a-d;
+  document.getElementById('worth').innerText='SSP '+w.toLocaleString();
+  document.getElementById('worthText').innerText=`SSP ${a.toLocaleString()} - SSP ${d.toLocaleString()} = SSP ${w.toLocaleString()}`;
+}
+function clearAll(){ if(confirm('Delete all VODAU data?')){ tx=[]; save(); } }
+
+// --- NOTIFICATIONS EVERY 8 HOURS ---
+function askNotif(){
+  if(!('Notification' in window)){ alert('Notifications not supported'); return; }
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){ alert('✅ VODAU notifications ON! You will get reminder every 8 hours.'); start8Hour(); }
+    else alert('Please Allow notifications');
+  });
+}
+function sendSummary(){
+  let inc=0,out=0; tx.forEach(x=>{ if(x.t==='income') inc+=x.a; else out+=x.a; });
+  let msg=`VODAU Today: Income SSP ${inc}, Expenses SSP ${out}, Balance SSP ${inc-out}`;
+  if(Notification.permission==='granted') new Notification('📊 VODAU Summary',{body:msg});
+  else alert(msg);
+}
+function start8Hour(){
+  // 8 hours = 28,800,000 ms
+  setInterval(()=>{
+    if(Notification.permission==='granted'){
+      new Notification('⏰ VODAU Reminder',{body:'8 hours passed! Have you added your income and expenses? Open VODAU and post now.'});
+    }
+  }, 8*60*60*1000);
+  // Also check when you open app - if last reminder >8h ago, remind now
+}
+render();
+</script>
+</body>
+    </html>
