@@ -152,6 +152,7 @@ function start8Hour(){
   // Also check when you open app - if last reminder >8h ago, remind now
 }
 render();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
-    </html>
+</html>
