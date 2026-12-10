@@ -84,10 +84,10 @@ input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd;border-r
 </div>
 
 <div class="nav">
-  <div class="active"><span>🏠</span>Home</div>
-  <div><span>💰</span>Income</div>
-  <div><span>📊</span>Report</div>
-  <div><span>⚙️</span>Menu</div>
+  <div class="active" onclick="goHome()"><span>🏠</span>Home</div>
+  <div onclick="goIncome()"><span>💰</span>Income</div>
+  <div onclick="goReport()"><span>📊</span>Report</div>
+  <div onclick="goMenu()"><span>⚙️</span>Menu</div>
 </div>
 
 <script>
@@ -125,7 +125,10 @@ function calcWorth(){
   let w=a-d;
   document.getElementById('worth').innerText='SSP '+w.toLocaleString();
   document.getElementById('worthText').innerText=`SSP ${a.toLocaleString()} - SSP ${d.toLocaleString()} = SSP ${w.toLocaleString()}`;
-}
+}function goHome(){ window.scrollTo({top:0,behavior:'smooth'}); }
+function goIncome(){ document.getElementById('desc').focus(); document.getElementById('desc').scrollIntoView({behavior:'smooth'}); alert('Type your Income here 💰'); }
+function goReport(){ sendSummary(); document.getElementById('worth').scrollIntoView({behavior:'smooth'}); }
+function goMenu(){ let c=confirm('VODAU Menu:\nOK = Enable Notifications\nCancel = Clear All Data'); if(c) askNotif(); else clearAll(); }
 function clearAll(){ if(confirm('Delete all VODAU data?')){ tx=[]; save(); } }
 
 // --- NOTIFICATIONS EVERY 8 HOURS ---
