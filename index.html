@@ -126,9 +126,9 @@ function calcWorth(){
   document.getElementById('worth').innerText='SSP '+w.toLocaleString();
   document.getElementById('worthText').innerText=`SSP ${a.toLocaleString()} - SSP ${d.toLocaleString()} = SSP ${w.toLocaleString()}`;
 }function goHome(){ window.scrollTo({top:0,behavior:'smooth'}); }
-function goIncome(){ document.getElementById('desc').focus(); document.getElementById('desc').scrollIntoView({behavior:'smooth'}); alert('Type your Income here 💰'); }
-function goReport(){ sendSummary(); document.getElementById('worth').scrollIntoView({behavior:'smooth'}); }
-function goMenu(){ let c=confirm('VODAU Menu:\nOK = Enable Notifications\nCancel = Clear All Data'); if(c) askNotif(); else clearAll(); }
+function goIncome(){ document.getElementById('desc').scrollIntoView({behavior:'smooth'}); }
+function goReport(){ document.getElementById('worth').scrollIntoView({behavior:'smooth'}); }
+function goMenu(){ askNotif(); }
 function clearAll(){ if(confirm('Delete all VODAU data?')){ tx=[]; save(); } }
 
 // --- NOTIFICATIONS EVERY 8 HOURS ---
